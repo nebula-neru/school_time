@@ -9,28 +9,6 @@ void main() async {
   runApp(const MyApp());
 }
 
-// Class Model
-class SchoolClass {
-  final int id;
-  final String className;
-  final Future startTime;
-  final Future endTime;
-
-  const SchoolClass({required this.id, required this.className, required this.startTime, required this.endTime});
-
-
-  // Convert to a Map to use in DB.
-  Map<String, Object?> toMap() {
-    return {'id': id, 'className': className, 'startTime': startTime, 'endTime': endTime};
-  }
-
-  // Docs suggest this to make printing easier.
-  @override
-  String toString() {
-    return 'Class{id: $id, className: $className, startTime: $startTime, endTime: $endTime}';
-  }
-}
-
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -77,8 +55,6 @@ class SecondScreen extends StatefulWidget {
 
 class _SecondScreenState extends State<SecondScreen> {
   String classNameF = ''; // Global Class Name
-  Future? startTimeF = null;
-  Future? endTimeF = null;
   bool _isConfirmDisabled = true; // Can the user save the class?
 
   Future<Database>? classDB;
@@ -97,26 +73,12 @@ class _SecondScreenState extends State<SecondScreen> {
     );
   }
 
-
-  // This function can be called from anywhere.
-  Future<void> addClass(SchoolClass currentClass) async {
-
-    final db = await classDB;
-
-    await db?.insert(
-      'class',
-      currentClass.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace, // if conflict, replace!
-    );
-  }
-
   // This function is called from the add button and will pass a class.
-  void _createClass(Future sT, Future eT) async {
-    var createdClass = SchoolClass(id: 0, className: classNameF, startTime: sT, endTime: eT);
-    await addClass(createdClass);
+  void _createClass() async {
+    print('h');
   }
 
-  void _openTimePick(Int timeType) {
+  void _openTimePick() {
     Future<TimeOfDay?> selectedTime = showTimePicker(
       initialTime: TimeOfDay.now(),
       context: context,
@@ -189,7 +151,7 @@ class _SecondScreenState extends State<SecondScreen> {
               mainAxisAlignment: .center,
               spacing: 15,
               children: [
-                FilledButton.tonal(onPressed: () => _openTimePick(0)), child: const Text('Pick Start Time')),
+                FilledButton.tonal(onPressed: _openTimePick, child: const Text('Pick Start Time')),
                 FilledButton.tonal(onPressed: _openTimePick, child: const Text('Pick End Time')),
             ],
             ),
